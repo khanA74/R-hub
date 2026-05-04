@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Elite Luxury Real Estate Portal - India">
+    <title>Qamar Bhai | Elite Real Estate India</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Firebase SDK (UNTOUCHED LOGIC) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        /* === ELITE 3D DARK THEME VARIABLES === */
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: linear-gradient(145deg, #151515, #0d0d0d);
+            --gold-primary: #C5A059;
+            --gold-light: #E8D099;
+            --gold-gradient: linear-gradient(135deg, #D4AF37, #AA771C, #FFDF73);
+            --text-main: #FFFFFF;
+            --text-muted: #9CA3AF;
+            --border-dark: rgba(197, 160, 89, 0.15);
+            --shadow-3d: 12px 12px 24px #040404, -8px -8px 20px #1c1c1c;
+            --shadow-gold: 0 10px 30px rgba(197, 160, 89, 0.2);
+            --transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg-dark); color: var(--text-main); overflow-x: hidden; }
+        .serif { font-family: 'Cormorant Garamond', serif; }
+        .gold-text { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        a { text-decoration: none; color: inherit; }
+        
+        .container { max-width: 1600px; margin: 0 auto; padding: 0 4%; }
+        
+        /* SCROLL REVEAL ANIMATION */
+        .reveal { opacity: 0; transform: translateY(50px); transition: 0.9s all ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* === 3D BUTTON SHINE ANIMATION === */
+        @keyframes shine {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* === NAVBAR === */
+        header { position: fixed; top: 0; width: 100%; padding: 20px 0; z-index: 1000; background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border-dark); box-shadow: 0 5px 20px rgba(0,0,0,0.5);}
+        .nav-container { display: flex; justify-content: space-between; align-items: center; max-width: 1600px; margin: 0 auto; padding: 0 4%; }
+        .brand-logo { font-size: 2.2rem; font-weight: 500; color: var(--text-main); letter-spacing: 1px; text-shadow: 2px 2px 5px rgba(0,0,0,0.5);}
+
+        /* === 3D HERO BANNER (NO CUT ON MOBILE, CINEMATIC ON PC) === */
+        .hero-section { margin-top: 85px; width: 100%; padding: 0 3%; perspective: 1000px; max-width: 1800px; margin-left: auto; margin-right: auto;}
+        
+        .banner-container { width: 100%; min-height: 80vh; position: relative; overflow: hidden; border-radius: 24px; box-shadow: var(--shadow-3d); border: 1px solid var(--border-dark); }
+        
+        @media (min-width: 768px) {
+            .banner-container { aspect-ratio: 16/9; min-height: 500px; max-height: 85vh; }
+        }
+
+        .banner-container img { width: 100%; height: 100%; object-fit: cover; animation: slowZoom 20s infinite alternate; }
+        @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.1); } }
+        
+        .banner-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.2) 100%); display: flex; flex-direction: column; justify-content: center; padding: 0 8%; }
+        .hero-subtitle { color: var(--gold-light); font-size: clamp(0.8rem, 2vw, 1rem); letter-spacing: 6px; text-transform: uppercase; margin-bottom: 15px; font-weight: 600; text-shadow: 0 2px 5px rgba(0,0,0,0.5);}
+        .hero-title { font-size: clamp(2.8rem, 7vw, 6rem); font-weight: 500; line-height: 1.1; margin-bottom: 20px; color: #fff; text-shadow: 4px 4px 15px rgba(0,0,0,0.8);}
+        .hero-desc { max-width: 600px; font-size: clamp(1rem, 2vw, 1.2rem); margin-bottom: 40px; color: #ddd; line-height: 1.6; text-shadow: 1px 1px 5px rgba(0,0,0,0.8);}
+        
+        /* 3D Shining Button */
+        .btn-gold-3d { background: linear-gradient(120deg, #D4AF37 0%, #AA771C 25%, #FFDF73 50%, #AA771C 75%, #D4AF37 100%); background-size: 200% auto; color: #000; padding: 18px 45px; border: none; font-family: 'Outfit'; font-weight: 800; font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 8px; transition: var(--transition); display: inline-block; box-shadow: 0 10px 20px rgba(197, 160, 89, 0.4), inset 0 2px 3px rgba(255,255,255,0.5); width: max-content; animation: shine 4s linear infinite;}
+        .btn-gold-3d:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 15px 30px rgba(197, 160, 89, 0.6), inset 0 2px 3px rgba(255,255,255,0.6); }
+
+        /* === 3D STATS & NUMBER ANIMATION === */
+        .stats-section { padding: 50px 5%; background: var(--bg-dark); position: relative; z-index: 10; margin-top: -50px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 1300px; margin: 0 auto; text-align: center; background: var(--bg-card); padding: 40px 20px; border-radius: 20px; box-shadow: var(--shadow-3d); border: 1px solid var(--border-dark); }
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); padding: 50px 40px; gap: 30px;} }
+        
+        .stat-box { transition: var(--transition); padding: 15px; border-radius: 12px; }
+        .stat-box:hover { transform: translateY(-8px); background: rgba(255,255,255,0.02); box-shadow: inset 2px 2px 10px rgba(255,255,255,0.05);}
+        .stat-box h3 { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 500; color: var(--gold-primary); margin-bottom: 5px; display: inline-flex; align-items: center; text-shadow: 0 5px 15px rgba(197, 160, 89, 0.2);}
+        .stat-box p { font-size: 0.8rem; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;}
+
+        /* === ELITE LISTINGS HEADER & ENHANCED SEARCH === */
+        .listings-header { text-align: center; padding: 60px 5% 30px; }
+        .listings-title { font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 400; margin-bottom: 10px; text-shadow: 0 5px 15px rgba(0,0,0,0.5);}
+        
+        .search-container { max-width: 850px; margin: 0 auto 40px; position: relative; }
+        .search-box { display: flex; align-items: center; background: #080808; padding: 22px 35px; border-radius: 50px; border: 2px solid #222; box-shadow: inset 8px 8px 15px #040404, inset -8px -8px 15px #151515, 0 15px 30px rgba(0,0,0,0.8); transition: var(--transition); }
+        .search-box:focus-within { border-color: var(--gold-primary); box-shadow: var(--shadow-gold), inset 5px 5px 10px #050505; }
+        .search-box i { color: var(--gold-primary); font-size: 1.5rem; margin-right: 15px; }
+        .search-box input { flex-grow: 1; border: none; outline: none; font-size: 1.2rem; font-family: 'Outfit'; background: transparent; color: var(--text-main); }
+        .search-box input::placeholder { color: #555; }
+
+        /* === CATEGORIES SCROLL === */
+        .category-wrapper { width: 100%; overflow-x: auto; white-space: nowrap; padding: 10px 5% 40px; scrollbar-width: none; }
+        .category-scroll { display: inline-flex; gap: 15px; margin: 0 auto; justify-content: center; min-width: 100%;}
+        .cat-pill { padding: 12px 25px; border-radius: 30px; background: linear-gradient(145deg, #181818, #111); border: 1px solid rgba(255,255,255,0.05); box-shadow: var(--shadow-3d); font-size: 0.95rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition); font-family: 'Outfit'; }
+        .cat-pill.active { background: var(--gold-gradient); color: #000; border-color: transparent; box-shadow: 0 5px 20px rgba(197, 160, 89, 0.5); transform: translateY(-3px);}
+
+        /* === 3D PROPERTY GRID === */
+        .property-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); padding-bottom: 60px;}
+        @media (min-width: 768px) { .property-grid { grid-template-columns: repeat(3, 1fr); gap: 30px; } }
+        @media (min-width: 1024px) { .property-grid { grid-template-columns: repeat(5, 1fr); gap: 30px;} }
+
+        .property-card { background: var(--bg-card); border-radius: 16px; overflow: hidden; cursor: pointer; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); transition: var(--transition); display: flex; flex-direction: column;}
+        .property-card:hover { border-color: var(--gold-primary); transform: translateY(-10px) scale(1.02); box-shadow: var(--shadow-gold); z-index: 2;}
+        
+        .prop-img-wrapper { height: 160px; position: relative; overflow: hidden; }
+        @media (min-width: 768px) { .prop-img-wrapper { height: 250px; } }
+        .prop-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s;}
+        .property-card:hover .prop-img-wrapper img { transform: scale(1.1); }
+        .prop-badge { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); color: var(--gold-light); padding: 5px 12px; font-size: 0.75rem; font-weight: 800; border-radius: 4px; text-transform: uppercase; border: 1px solid var(--gold-primary); }
+        
+        .prop-details { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+        .prop-price { font-size: 1.4rem; font-weight: 700; color: var(--gold-primary); margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);}
+        .prop-title { font-size: 1rem; font-weight: 600; margin-bottom: 8px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .prop-location { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px; }
+        
+        .prop-quick-specs { display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; }
+        .prop-quick-specs span { font-size: 0.85rem; font-weight: 500; color: #ccc; display: flex; align-items: center; gap: 6px;}
+        .prop-quick-specs i { color: var(--gold-primary); }
+
+        /* === ELITE SERVICES === */
+        .services-section { padding: 80px 5%; background: linear-gradient(180deg, var(--bg-dark), #0f0f0f); border-top: 1px solid var(--border-dark); border-bottom: 1px solid var(--border-dark);}
+        .service-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 30px; max-width: 1300px; margin: 40px auto 0; }
+        @media (min-width: 768px) { .service-grid { grid-template-columns: repeat(3, 1fr); } }
+        .service-card { background: var(--bg-card); padding: 40px 30px; border-radius: 16px; text-align: center; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); transition: var(--transition); }
+        .service-card:hover { transform: translateY(-10px); border-color: var(--gold-primary); box-shadow: var(--shadow-gold);}
+        .service-card i { font-size: 3rem; color: var(--gold-primary); margin-bottom: 20px; filter: drop-shadow(0 5px 10px rgba(197, 160, 89, 0.3));}
+        .service-card h3 { font-size: 1.5rem; color: #fff; margin-bottom: 15px; font-weight: 500;}
+        .service-card p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+
+        /* === ELITE CLIENT RATINGS (FAKE REVIEWS) === */
+        .ratings-section { padding: 80px 5%; background: var(--bg-dark); }
+        .rating-grid { display: grid; grid-template-columns: 1fr; gap: 30px; max-width: 1400px; margin: 40px auto 0; }
+        @media (min-width: 768px) { .rating-grid { grid-template-columns: repeat(3, 1fr); } }
+        .rating-card { background: var(--bg-card); padding: 30px; border-radius: 16px; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); transition: var(--transition); position: relative; overflow: hidden;}
+        .rating-card:hover { border-color: var(--gold-primary); transform: translateY(-5px); }
+        .rating-card::before { content: '\201C'; position: absolute; top: 10px; right: 20px; font-size: 5rem; color: rgba(197, 160, 89, 0.08); font-family: serif; }
+        .stars { color: #FFD700; font-size: 1.2rem; margin-bottom: 15px; filter: drop-shadow(0 2px 5px rgba(255,215,0,0.3));}
+        .review-text { font-size: 1.05rem; color: #ddd; line-height: 1.6; margin-bottom: 20px; font-style: italic; }
+        .client-name { font-size: 1.1rem; color: var(--gold-primary); font-weight: 700; text-transform: uppercase; letter-spacing: 1px;}
+        .client-loc { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* === 3D CONTACT FORM === */
+        .bottom-contact { background: #050505; padding: 100px 5%; border-top: 1px solid var(--border-dark);}
+        .contact-form-wrapper { max-width: 750px; margin: 0 auto; background: var(--bg-card); padding: 60px 40px; border-radius: 25px; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); }
+        .contact-form-wrapper h2 { text-align: center; margin-bottom: 40px; font-size: clamp(2.5rem, 5vw, 3.2rem); color: var(--gold-primary); text-shadow: 0 5px 15px rgba(197, 160, 89, 0.2);}
+        
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; font-size: 0.9rem; color: var(--gold-light); margin-bottom: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600;}
+        .form-control { width: 100%; background: #080808; border: 1px solid #222; color: var(--text-main); padding: 18px; border-radius: 10px; font-size: 1.1rem; font-family: 'Outfit'; outline: none; transition: var(--transition); box-shadow: inset 5px 5px 10px #040404, inset -5px -5px 10px #111; }
+        .form-control:focus { border-color: var(--gold-primary); box-shadow: 0 0 15px rgba(197, 160, 89, 0.3), inset 3px 3px 6px #040404;}
+
+        /* === DETAILED FOOTER === */
+        .elite-footer { background: #000; padding: 60px 5% 0; border-top: 2px solid var(--gold-primary); }
+        .footer-grid { display: grid; grid-template-columns: 1fr; gap: 40px; max-width: 1400px; margin: 0 auto; padding-bottom: 40px;}
+        @media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
+        .footer-col h3 { font-size: 2rem; color: var(--gold-primary); margin-bottom: 20px; }
+        .footer-col p { color: #aaa; margin-bottom: 15px; font-size: 1.05rem; display: flex; align-items: flex-start; gap: 15px; line-height: 1.5;}
+        .footer-col i { color: var(--gold-light); font-size: 1.2rem; margin-top: 3px; }
+
+        /* === COLORFUL 3D SOCIAL MEDIA PANEL === */
+        .social-panel { padding: 40px 0; border-top: 1px solid #222; text-align: center; }
+        .social-icons-wrapper { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto;}
+        
+        .social-btn { width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.8rem; color: #fff; transition: var(--transition); text-decoration: none; box-shadow: var(--shadow-3d); border: 1px solid rgba(255,255,255,0.1);}
+        
+        /* Original Brand Colors */
+        .social-btn.fb { background: #1877F2; }
+        .social-btn.ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+        .social-btn.tw { background: #1DA1F2; }
+        .social-btn.tg { background: #0088cc; }
+        .social-btn.wa { background: #25D366; }
+        .social-btn.em { background: #EA4335; }
+        .social-btn.ph { background: #007AFF; }
+        
+        /* 3D Glow on Hover */
+        .social-btn:hover { transform: translateY(-10px) scale(1.15); color: #fff; border-color: transparent;}
+        .social-btn.fb:hover { box-shadow: 0 10px 25px rgba(24, 119, 242, 0.6); }
+        .social-btn.ig:hover { box-shadow: 0 10px 25px rgba(220, 39, 67, 0.6); }
+        .social-btn.tw:hover { box-shadow: 0 10px 25px rgba(29, 161, 242, 0.6); }
+        .social-btn.tg:hover { box-shadow: 0 10px 25px rgba(0, 136, 204, 0.6); }
+        .social-btn.wa:hover { box-shadow: 0 10px 25px rgba(37, 211, 102, 0.6); }
+        .social-btn.em:hover { box-shadow: 0 10px 25px rgba(234, 67, 53, 0.6); }
+        .social-btn.ph:hover { box-shadow: 0 10px 25px rgba(0, 122, 255, 0.6); }
+
+        .footer-bottom { text-align: center; padding: 25px 0; color: #555; font-size: 0.95rem; background: #050505; border-top: 1px solid #111;}
+
+        /* === FLOATING ACTION BUTTONS === */
+        .fab-container { position: fixed; bottom: 25px; right: 20px; display: flex; flex-direction: column; gap: 15px; z-index: 999; }
+        .fab-btn { width: 55px; height: 55px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.6rem; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.8); border: 2px solid rgba(255,255,255,0.2); transition: var(--transition); animation: pulse 2s infinite; text-decoration: none;}
+        @media (min-width: 768px) { .fab-btn { width: 65px; height: 65px; font-size: 2rem;} }
+        .fab-wa { background: linear-gradient(135deg, #25D366, #128C7E); }
+        .fab-call { background: linear-gradient(135deg, #007AFF, #0056b3); animation-delay: 1s;}
+        .fab-btn:hover { transform: scale(1.15); border-color: var(--gold-primary); box-shadow: 0 15px 30px rgba(197, 160, 89, 0.5);}
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* Loader */
+        .loader { grid-column: 1/-1; text-align: center; padding: 50px; }
+        .loader i { font-size: 3rem; color: var(--gold-primary); animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* =========================================================
+           🔥 ELITE DARK MODAL (Property Detail View) 🔥
+           ========================================================= */
+        .full-screen-app { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(15px); z-index: 9999; transform: translateY(100%); transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1); display: flex; justify-content: center; }
+        .full-screen-app.active { transform: translateY(0); }
+        .fs-wrapper { width: 100%; max-width: 700px; background: var(--bg-dark); position: relative; height: 100%; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; box-shadow: 0 0 50px #000; }
+        .fs-wrapper::-webkit-scrollbar { display: none; }
+        
+        .app-header-actions { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; z-index: 10; }
+        .action-btn { width: 45px; height: 45px; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; color: #fff; border: 1px solid var(--gold-primary); cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.5);}
+        .action-btn:hover { background: var(--gold-primary); color: #000; transform: scale(1.1);}
+        
+        .fs-gallery-wrapper { position: relative; width: 100%; height: 50vh; background: #000; }
+        .fs-gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; width: 100%; height: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .fs-gallery::-webkit-scrollbar { display: none; }
+        .fs-gallery img { min-width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; } 
+        .img-indicator { position: absolute; bottom: 20px; right: 20px; background: rgba(0,0,0,0.9); border: 1px solid var(--gold-primary); color: var(--gold-primary); padding: 5px 15px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; box-shadow: 0 5px 15px rgba(0,0,0,0.5);}
+
+        .fs-body { padding: 30px 25px 80px; background: var(--bg-dark); position: relative; z-index: 5; }
+        .fs-title { font-size: 2.8rem; font-weight: 500; color: var(--text-main); margin-bottom: 10px; text-shadow: 0 5px 15px rgba(0,0,0,0.5);}
+        .fs-price { font-size: 3rem; font-weight: 600; color: var(--gold-primary); margin-bottom: 25px; text-shadow: 0 2px 5px rgba(0,0,0,0.5);}
+
+        /* FAKE RATING INSIDE MODAL */
+        .modal-fake-rating { margin-bottom: 30px; padding: 20px; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-dark); display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow-3d); }
+        .modal-fake-rating .stars { color: #FFD700; font-size: 1.6rem; margin-bottom: 0; }
+        .modal-fake-rating .rate-val { font-size: 1.3rem; font-weight: 700; color: #fff; }
+        .modal-fake-rating .rate-sub { font-size: 0.85rem; color: #aaa; }
+
+        /* Modal Specs */
+        .specs-card { border: 1px solid var(--border-dark); border-radius: 16px; padding: 20px 10px; display: flex; justify-content: space-around; margin-bottom: 30px; background: var(--bg-card); box-shadow: var(--shadow-3d);}
+        .spec-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+        .spec-item i { font-size: 1.8rem; color: var(--gold-primary); }
+        .spec-item h4 { font-size: 1.3rem; font-weight: 700; color: var(--text-main); }
+        .spec-item p { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; }
+
+        .fs-section-title { font-size: 1.8rem; font-weight: 500; margin-bottom: 15px; color: var(--text-main); border-bottom: 1px solid var(--border-dark); padding-bottom: 10px;}
+        .fs-desc { font-size: 1.1rem; color: #ccc; line-height: 1.8; margin-bottom: 40px; font-weight: 300;}
+
+        .agent-box { border: 1px solid var(--border-dark); border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 15px; margin-bottom: 25px; background: var(--bg-card); box-shadow: inset 3px 3px 10px #040404, inset -3px -3px 10px #1c1c1c;}
+        .agent-logo { width: 65px; height: 65px; background: var(--gold-gradient); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; box-shadow: 0 5px 15px rgba(197,160,89,0.3);}
+        .agent-info h3 { font-size: 1.3rem; font-weight: 600; color: var(--text-main); margin-bottom: 5px; }
+
+        .contact-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .btn-action { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; color: #fff; border: none; box-shadow: var(--shadow-3d); text-decoration: none; transition: var(--transition);}
+        .btn-wa-modal { background: #1B3B2B; border: 1px solid #25D366; color: #25D366;}
+        .btn-wa-modal:hover { background: #25D366; color: #fff; transform: translateY(-5px);}
+        .btn-call-modal { background: #152B4D; border: 1px solid #007AFF; color: #007AFF;}
+        .btn-call-modal:hover { background: #007AFF; color: #fff; transform: translateY(-5px);}
+        .btn-email-modal { background: #4D1B1B; border: 1px solid #EA4335; color: #EA4335;}
+        .btn-email-modal:hover { background: #EA4335; color: #fff; transform: translateY(-5px);}
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <div class="nav-container">
+            <div class="brand-logo serif">Qamar Bhai<span class="gold-text">.</span></div>
+        </div>
+    </header>
+
+    <!-- 3D ELITE HERO BANNER -->
+    <div class="hero-section reveal">
+        <div class="banner-container">
+            <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1920&q=80" alt="India Luxury Real Estate">
+            <div class="banner-overlay">
+                <span class="hero-subtitle">India's Premier Elite Advisory</span>
+                <h1 class="hero-title serif">Curating<br><span class="gold-text">Generational</span><br>Wealth</h1>
+                <p class="hero-desc">Exclusive access to off-market estates, Vastu-compliant luxury flats, and signature commercial spaces for the global elite.</p>
+                <a href="#listings" class="btn-gold-3d">Explore Portfolio</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D STATS WITH NUMBER ANIMATION -->
+    <section class="stats-section reveal">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h3 class="serif">₹<span class="counter" data-target="1500">0</span>+ Cr</h3>
+                <p>Volume Sold</p>
+            </div>
+            <div class="stat-box">
+                <h3 class="serif"><span class="counter" data-target="12">0</span>%</h3>
+                <p>Avg. ROI</p>
+            </div>
+            <div class="stat-box">
+                <h3 class="serif"><span class="counter" data-target="500">0</span>+</h3>
+                <p>Global Investors</p>
+            </div>
+            <div class="stat-box">
+                <h3 class="serif">#<span class="counter" data-target="1">0</span></h3>
+                <p>Luxury Agency</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ELITE LISTINGS & SEARCH -->
+    <section id="listings" class="reveal">
+        <div class="listings-header">
+            <h2 class="listings-title serif">Elite <span class="gold-text">Listings</span></h2>
+        </div>
+
+        <div class="search-container container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by location, title, or property type...">
+            </div>
+        </div>
+
+        <div class="category-wrapper">
+            <div class="category-scroll" id="categoryScroll"></div>
+        </div>
+
+        <div class="container">
+            <div class="property-grid" id="propertyGrid">
+                <div class="loader"><i class="fas fa-circle-notch"></i></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREMIUM ELITE SERVICES -->
+    <section class="services-section reveal">
+        <div class="container">
+            <h2 class="listings-title serif" style="text-align:center;">Elite <span class="gold-text">Services</span></h2>
+            <div class="service-grid">
+                <div class="service-card">
+                    <i class="fas fa-compass"></i>
+                    <h3 class="serif">Vastu Compliant Advisory</h3>
+                    <p>Expert guidance to ensure your luxury estate aligns perfectly with Vastu principles.</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-globe"></i>
+                    <h3 class="serif">NRI Investment Desk</h3>
+                    <p>End-to-end property management and portfolio curation for Non-Resident Indians.</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-gavel"></i>
+                    <h3 class="serif">Legal & Financial Structuring</h3>
+                    <p>Seamless acquisitions with top-tier legal advisors ensuring secure transactions.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ELITE CLIENT RATINGS (TESTIMONIALS) -->
+    <section class="ratings-section reveal">
+        <div class="container">
+            <h2 class="listings-title serif" style="text-align:center;">Client <span class="gold-text">Experiences</span></h2>
+            <div class="rating-grid">
+                <div class="rating-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="review-text">"An absolute masterclass in luxury real estate. The team secured us an off-market sea-facing penthouse in Worli seamlessly."</p>
+                    <h4 class="client-name">Mr. R. Singhania</h4>
+                    <span class="client-loc">Industrialist, Mumbai</span>
+                </div>
+                <div class="rating-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="review-text">"As an NRI, trusting someone with high-value investments is hard. Qamar Bhai managed everything from virtual tours to legal paperwork flawlessly."</p>
+                    <h4 class="client-name">Dr. A. Patel</h4>
+                    <span class="client-loc">Surgeon, London</span>
+                </div>
+                <div class="rating-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="review-text">"Their premium advisory service is unmatched. They found us the perfect Vastu-compliant mansion in a prime gated community."</p>
+                    <h4 class="client-name">Mrs. K. Sharma</h4>
+                    <span class="client-loc">CEO, Delhi</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D BOTTOM CONTACT FORM -->
+    <section class="bottom-contact reveal">
+        <div class="contact-form-wrapper">
+            <h2 class="serif">Request Consultation</h2>
+            <form id="mainContactForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="mfName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number (Req.)</label>
+                    <input type="tel" id="mfPhone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Email (Optional)</label>
+                    <input type="email" id="mfEmail" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Property Interest</label>
+                    <input type="text" id="mfInterest" class="form-control" placeholder="e.g. 4BHK Flat in Bandra">
+                </div>
+                <button type="submit" id="mfSubmitBtn" class="btn-gold-3d" style="width:100%; margin-top:10px;">Send Request</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ELITE FOOTER -->
+    <footer class="elite-footer reveal">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3 class="serif">Qamar Bhai<span class="gold-text">.</span></h3>
+                    <p>India's leading ultra-luxury real estate advisory. Curating exclusive lifestyles for the world's elite through trust, transparency, and top-tier service.</p>
+                </div>
+                <div class="footer-col">
+                    <h3 class="serif">Headquarters</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Level 14, The Capital, Bandra Kurla Complex (BKC), Mumbai, Maharashtra 400051</p>
+                </div>
+                <div class="footer-col">
+                    <h3 class="serif">Direct Contact</h3>
+                    <p><i class="fas fa-envelope"></i> elite@qamarbhai.com</p>
+                    <p><i class="fas fa-phone-alt"></i> +91 98000 00000</p>
+                </div>
+            </div>
+
+            <!-- 🔥 COLORFUL SOCIAL MEDIA PANEL 🔥 -->
+            <div class="social-panel">
+                <h4 class="serif" style="color: var(--gold-primary); font-size: 2rem; margin-bottom: 30px;">Connect With Us</h4>
+                <div class="social-icons-wrapper">
+                    <a href="#" class="social-btn fb" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn ig" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-btn tw" title="Twitter / X"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-btn tg" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+                    <a href="https://wa.me/919800000000" class="social-btn wa" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="mailto:elite@qamarbhai.com" class="social-btn em" title="Email"><i class="fas fa-envelope"></i></a>
+                    <a href="tel:+919800000000" class="social-btn ph" title="Call Us"><i class="fas fa-phone-alt"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2024 Qamar Bhai Luxury Real Estate. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- FLOATING ACTION BUTTONS (CALL & WA) -->
+    <div class="fab-container">
+        <a href="tel:+919800000000" class="fab-btn fab-call"><i class="fas fa-phone-alt"></i></a>
+        <a href="https://wa.me/919800000000" class="fab-btn fab-wa" target="_blank"><i class="fab fa-whatsapp"></i></a>
+    </div>
+
+    <!-- =========================================================
+         🔥 ELITE DARK MODAL (Property Detail View) 🔥
+         ========================================================= -->
+    <div id="fullScreenApp" class="full-screen-app">
+        <div class="fs-wrapper" id="fsWrapper">
+            
+            <div class="app-header-actions">
+                <button class="action-btn" onclick="closePropertyDetail()"><i class="fas fa-arrow-left"></i></button>
+                <button class="action-btn" onclick="shareProperty()"><i class="fas fa-share-nodes"></i></button>
+            </div>
+
+            <div class="fs-gallery-wrapper">
+                <div class="fs-gallery" id="fsGallery" onscroll="updateGalleryCounter()"></div>
+                <div class="img-indicator" id="imgIndicator">1 / 1</div>
+            </div>
+
+            <div class="fs-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="color:var(--text-muted); font-size: 0.9rem; font-weight:600;" id="fsPropId">ID: PR-1029</span>
+                    <span style="background:var(--gold-gradient); color:#000; padding:5px 15px; border-radius:4px; font-weight:800; font-size:0.8rem;">FOR SALE</span>
+                </div>
+                
+                <h1 class="fs-title serif" id="fsTitle">Property Title</h1>
+                <div class="fs-loc-badge"><i class="fas fa-map-marker-alt" style="color:var(--gold-primary);"></i> <span id="fsLocation">Location</span></div>
+                <div class="fs-price serif" id="fsPrice">₹ 0</div>
+
+                <!-- 🔥 FAKE RATINGS INSIDE PROPERTY DETAIL 🔥 -->
+                <div class="modal-fake-rating">
+                    <div class="stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <div>
+                        <div class="rate-val">4.9 / 5.0 Rating</div>
+                        <div class="rate-sub">Based on 124 Verified Buyer Reviews</div>
+                    </div>
+                </div>
+
+                <div class="specs-card">
+                    <div class="spec-item"><i class="fas fa-bed"></i><h4 id="fsBeds">0</h4><p>Beds</p></div>
+                    <div class="spec-item"><i class="fas fa-bath"></i><h4 id="fsBaths">0</h4><p>Baths</p></div>
+                    <div class="spec-item"><i class="fas fa-vector-square"></i><h4 id="fsArea">0</h4><p>Sq.Ft</p></div>
+                </div>
+
+                <h2 class="fs-section-title serif">Property Overview</h2>
+                <p class="fs-desc" id="fsDesc">Description...</p>
+
+                <h2 class="fs-section-title serif">Contact Elite Advisor</h2>
+                <div class="agent-box">
+                    <div class="agent-logo">QB</div>
+                    <div class="agent-info">
+                        <h3>Qamar Bhai Advisory <i class="fas fa-certificate" style="color:var(--gold-primary);" title="Verified"></i></h3>
+                        <p style="color:var(--text-muted); font-size:0.9rem;">Top Rated Luxury Agent</p>
+                    </div>
+                </div>
+
+                <div class="contact-actions">
+                    <a href="#" id="btnWa" class="btn-action btn-wa-modal" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    <a href="#" id="btnCall" class="btn-action btn-call-modal"><i class="fas fa-phone-alt"></i> Call</a>
+                    <a href="#" id="btnMail" class="btn-action btn-email-modal"><i class="fas fa-envelope"></i> Email</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         FIREBASE, LOGIC & ANIMATIONS (UNTOUCHED LOGIC)
+         ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // Admin config as requested
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmt2GZq9SJq3QCxzEdPzBHlU9Cj6yS4-4",
+            authDomain: "askbeylsan.firebaseapp.com",
+            projectId: "askbeylsan",
+            storageBucket: "askbeylsan.firebasestorage.app",
+            messagingSenderId: "998406959911",
+            appId: "1:998406959911:web:7778053335166586362f02"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const ADMIN_PHONE = "+919800000000"; 
+        const ADMIN_EMAIL = "elite@qamarbhai.com";
+
+        window.allPropertiesData = [];
+        window.currentCategory = "All";
+        window.searchTerm = "";
+
+        const categories = ["All", "Apartment", "Flat", "Villa", "Penthouse", "Mansion", "Duplex", "Commercial Space", "Office", "Plot"];
+
+        const catContainer = document.getElementById('categoryScroll');
+        categories.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = `cat-pill ${cat === "All" ? "active" : ""}`;
+            btn.innerText = cat;
+            btn.onclick = (e) => {
+                document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                window.currentCategory = cat;
+                filterAndRender();
+            };
+            catContainer.appendChild(btn);
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            window.searchTerm = e.target.value.toLowerCase();
+            filterAndRender();
+        });
+
+        onValue(ref(db, 'qamar_properties'), (snapshot) => {
+            window.allPropertiesData = [];
+            if(snapshot.exists()) {
+                snapshot.forEach(child => { window.allPropertiesData.push({ id: child.key, ...child.val() }); });
+            }
+            filterAndRender();
+        });
+
+        function formatIndianPrice(priceStr) {
+            if(!priceStr) return "Price on Request";
+            let cleanNumberStr = String(priceStr).replace(/[^\d.]/g, ''); 
+            if(cleanNumberStr) {
+                let amount = parseFloat(cleanNumberStr);
+                return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+            }
+            return "₹ " + priceStr; 
+        }
+
+        function filterAndRender() {
+            let filtered = window.allPropertiesData.filter(p => {
+                let matchesSearch = true;
+                if(window.searchTerm !== "") {
+                    matchesSearch = (p.title||"").toLowerCase().includes(window.searchTerm) || (p.address||"").toLowerCase().includes(window.searchTerm);
+                }
+                let matchesCat = true;
+                if(window.currentCategory !== "All") {
+                    let stringToSearch = ((p.title||"") + " " + (p.bhk||"") + " " + (p.type||"")).toLowerCase();
+                    matchesCat = stringToSearch.includes(window.currentCategory.toLowerCase());
+                }
+                return matchesSearch && matchesCat;
+            });
+            renderGrid(filtered);
+        }
+
+        window.renderGrid = (dataArray) => {
+            const grid = document.getElementById('propertyGrid');
+            grid.innerHTML = '';
+            
+            if(dataArray.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                        <i class="fas fa-search" style="font-size:3rem; color:var(--gold-primary); margin-bottom:15px;"></i>
+                        <h3 class="serif" style="font-size:2rem;">No Properties Found</h3>
+                        <p style="color:var(--text-muted);">Try a different keyword or category.</p>
+                    </div>`;
+                return;
+            }
+            
+            dataArray.forEach((prop, index) => {
+                let originalIndex = window.allPropertiesData.findIndex(p => p.id === prop.id);
+                const coverImg = prop.images && prop.images.length > 0 ? prop.images[0] : 'https://via.placeholder.com/400x300?text=No+Image';
+                
+                const card = document.createElement('div');
+                card.className = 'property-card reveal active';
+                card.onclick = () => openPropertyDetail(originalIndex);
+                
+                card.innerHTML = `
+                    <div class="prop-img-wrapper">
+                        <span class="prop-badge">${prop.bhk || 'ELITE'}</span>
+                        <img src="${coverImg}" alt="${prop.title}">
+                    </div>
+                    <div class="prop-details">
+                        <div class="prop-price serif">${formatIndianPrice(prop.price)}</div>
+                        <div class="prop-title">${prop.title}</div>
+                        <div class="prop-location"><i class="fas fa-map-marker-alt" style="color:var(--gold-primary);"></i> ${prop.address}</div>
+                        <div class="prop-quick-specs">
+                            <span><i class="fas fa-bed"></i> ${prop.beds || 0}</span>
+                            <span><i class="fas fa-vector-square"></i> ${prop.area || 'N/A'}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        };
+
+        window.openPropertyDetail = (index) => {
+            const prop = window.allPropertiesData[index];
+            window.currentPropTitle = prop.title;
+            
+            const gallery = document.getElementById('fsGallery');
+            gallery.innerHTML = '';
+            if(prop.images && prop.images.length > 0) {
+                window.totalGalleryImages = prop.images.length;
+                prop.images.forEach((imgUrl) => { gallery.innerHTML += `<img src="${imgUrl}">`; });
+            } else {
+                window.totalGalleryImages = 1;
+                gallery.innerHTML = `<img src="https://via.placeholder.com/800x600?text=No+Image">`;
+            }
+            document.getElementById('imgIndicator').innerText = `1 / ${window.totalGalleryImages}`;
+
+            document.getElementById('fsTitle').innerText = prop.title;
+            document.getElementById('fsLocation').innerText = prop.address;
+            document.getElementById('fsPrice').innerText = formatIndianPrice(prop.price);
+            document.getElementById('fsPropId').innerText = "ID: " + (prop.id.substring(0,6).toUpperCase());
+            document.getElementById('fsBeds').innerText = prop.beds || '0';
+            document.getElementById('fsBaths').innerText = prop.baths || '0';
+            document.getElementById('fsArea').innerText = prop.area ? prop.area : 'N/A';
+            document.getElementById('fsDesc').innerText = prop.description || "A breathtaking elite property offering unmatched luxury, modern architecture, and world-class amenities.";
+
+            const msgBody = encodeURIComponent(`Hi Qamar Bhai, I am interested in property: ${prop.title} (${prop.address}).`);
+            document.getElementById('btnWa').href = `https://wa.me/${ADMIN_PHONE.replace('+', '')}?text=${msgBody}`;
+            document.getElementById('btnCall').href = `tel:${ADMIN_PHONE}`;
+            document.getElementById('btnMail').href = `mailto:${ADMIN_EMAIL}?subject=Inquiry: ${prop.title}&body=${msgBody}`;
+
+            document.getElementById('fullScreenApp').classList.add('active');
+            document.body.style.overflow = 'hidden'; 
+            gallery.scrollLeft = 0; 
+            document.getElementById('fsWrapper').scrollTop = 0;
+        };
+
+        window.closePropertyDetail = () => {
+            document.getElementById('fullScreenApp').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        };
+
+        window.updateGalleryCounter = () => {
+            const gallery = document.getElementById('fsGallery');
+            let currentIndex = Math.round(gallery.scrollLeft / gallery.clientWidth) + 1;
+            if(currentIndex > window.totalGalleryImages) currentIndex = window.totalGalleryImages;
+            document.getElementById('imgIndicator').innerText = `${currentIndex} / ${window.totalGalleryImages}`;
+        };
+
+        window.shareProperty = async () => {
+            if (navigator.share) {
+                try { await navigator.share({ title: window.currentPropTitle, url: window.location.href }); } catch (err) {}
+            } else { alert("Copy the link manually."); }
+        };
+
+        document.getElementById('mainContactForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+            const btn = document.getElementById('mfSubmitBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            btn.disabled = true;
+            try {
+                await set(push(ref(db, 'qamar_leads')), {
+                    name: document.getElementById('mfName').value,
+                    phone: document.getElementById('mfPhone').value,
+                    email: document.getElementById('mfEmail').value || 'N/A',
+                    property: document.getElementById('mfInterest').value || 'General Inquiry', 
+                    status: 'New', 
+                    timestamp: Date.now()
+                });
+                alert("Thank you! Our elite advisory team will contact you shortly.");
+                document.getElementById('mainContactForm').reset();
+            } catch(err) { alert("Error submitting request."); } 
+            finally { btn.innerHTML = originalText; btn.disabled = false; }
+        });
+
+        // SCROLL REVEAL ANIMATION LOGIC 
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
+        
+        const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    
+                    if(entry.target.classList.contains('stats-section')) {
+                        runNumberAnimation();
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, revealOptions);
+        
+        revealElements.forEach(el => revealOnScroll.observe(el));
+
+        // NUMBER COUNTING ANIMATION LOGIC 
+        function runNumberAnimation() {
+            const counters = document.querySelectorAll('.counter');
+            const speed = 100;
+            
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    const inc = target / speed;
+                    
+                    if(count < target) {
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 20);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        }
+    </script>
+</body>
+</html>
